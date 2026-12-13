@@ -19,7 +19,13 @@ orcon chat --session rig-work "…continuing tomorrow: resumes with full history
 orcon sessions                       # name, message count, last updated
 ```
 
-Without `--session`, chat history is in-session only and is gone when the process exits.
+**Persistence is on by default** (since 0.6.0): CLI chat with no `--session` saves to the
+`default` session, and dashboard/API chat with no `session` saves to `dashboard` — resumed
+automatically next time, and findable via `orcon recall <topic>`. Opt out explicitly when
+you mean it: `--ephemeral` or `--session ""` on the CLI, or clear the dashboard's Session
+field / send `"session": ""` via the API. (Before 0.6.0, unnamed chats were ephemeral and
+silently lost on exit — if a past conversation seems missing from the bank, that was the
+old default; anything still visible in an open dashboard tab can be rescued with Remember.)
 `/clear` in the REPL also persists the wipe, so a cleared session stays cleared after restart.
 
 ## Portable by design
@@ -31,8 +37,8 @@ Point `ORCON_HOME` at any folder — a synced directory, an external drive — a
 ORCON_HOME=/Volumes/USB/orcon-home orcon chat --session rig-work
 ```
 
-`orcon doctor` reports bank status (`memory bank … fact(s), … session(s)`), and warns while
-the bank is still empty so ephemeral chat is never a silent surprise.
+`orcon doctor` reports bank status (`memory bank … fact(s), … session(s)`), and warns only
+while the bank has never been written to.
 
 This replaces the terminal-era continuity chain (session carry-over files + scheduler jobs +
 heartbeat state) — whose state files could silently truncate and break every consumer — with
