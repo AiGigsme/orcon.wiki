@@ -59,7 +59,11 @@ can take a minute. The dashboard is threaded, so status/X-Ray keep refreshing me
 Send disables during Load so the two don't race. A **green dot** next to the model selector
 (and in Rig status) means that exact model is loaded and connected — grey means it isn't;
 the dot refreshes every 5s, so it also clears itself when Ollama unloads the model after
-idle keep-alive expires.
+idle keep-alive expires. To unload *now* instead of waiting: dashboard **Unload selected
+model** button (or the per-model Unload in X-Ray's Loaded list), `orcon unload [-m MODEL]`,
+or `POST /api/unload` — Ollama unloads immediately (`keep_alive: 0`) and the dots clear;
+with no model named, every loaded model on the endpoint is unloaded. OpenAI-compatible
+(server-managed) endpoints report unload as unsupported rather than pretending.
 
 If chat fails or takes forever, suspect a default model that **doesn't fit your RAM**
 (e.g. a 51GB model picked as default on a 36GB rig — this really happened). Check with
