@@ -49,6 +49,18 @@ the same fields automatically: result bullets prefer the model's own structured 
 handled), actions/builds from command-looking lines and backtick spans — all capped and
 de-duplicated, so entries stay rebuild-sized.
 
+## Dashboard fields, demystified
+
+The Memory bank panel has two separate, labeled actions (they used to share one
+confusing button row):
+
+- **Remember a fact** — type a short fact in the *big* box, then click **Remember fact**.
+  Stored as one timestamped line in `facts.md`. (Persisted chats don't need this: they
+  save automatically as sessions + task entries.)
+- **Search memory** — type keywords in the *small* box, then click **Recall**. Searches
+  task entries, facts, and saved sessions; hits show their source
+  (`[task:#1 …]`, `[facts]`, `[session:…]`).
+
 ## Portable by design
 
 Point `ORCON_HOME` at any folder — a synced directory, an external drive — and the config
