@@ -11,7 +11,7 @@ OrCon succeeds the ad-hoc Python stack that used to live in `~/tools` (capabilit
 | Command | What it does |
 |---|---|
 | `orcon init [--force]` | Probe candidate endpoints, write `~/.orcon/config.json`, pick a default model |
-| `orcon doctor [--tools-dir DIR]` | PASS/WARN/FAIL: config, endpoints, models, loaded models, serve port, + legacy `~/tools` audit. Exit 1 on any FAIL |
+| `orcon doctor [--tools-dir DIR] [--fit GB]` | PASS/WARN/FAIL: config, endpoints, models, loaded models, **RAM headroom** (`--fit 24` = will a 24GB model fit right now?), serve port, memory bank, + legacy `~/tools` audit. Exit 1 on any FAIL. Warn-only — doctor never kills anything |
 | `orcon models [--endpoint NAME]` | List models across reachable endpoints |
 | `orcon status` | Compact health + model summary |
 | `orcon chat [-m MODEL] [--endpoint NAME] [--session NAME] [PROMPT...]` | One-shot with a prompt, else REPL (`/help /models /model /system /clear /exit`); `--session` persists history in the memory bank |

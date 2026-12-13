@@ -30,4 +30,23 @@ Plain-http goes over std TCP; `https` endpoints need the system `curl` binary. I
 
 These are read-only audits of the old Python stack, not OrCon faults: a WARN on the level score means the last measurement is >2 days old, and a FAIL on `jobs.json` means that file is empty/invalid (which crashes legacy `level.py` — OrCon reports it and moves on). See `docs/AUDIT.md` in the repo for the full disposition. `orcon doctor --tools-dir <DIR>` points the audit elsewhere.
 
+## "Will a 24GB model fit on my rig?" — RAM headroom and `--fit`
+
+`orcon doctor` reports total/resident/free RAM, what's actually available for new models
+(free + reclaimable pages), swap, loaded-model GB, and your top resident processes — so
+"12GB allocated somewhere else" shows up by name. Then ask the exact question:
+
+```sh
+orcon doctor --fit 24    # PASS fits with margin / WARN fits only via reclaimable+swap / FAIL does not fit
+```
+
+The verdict keeps a 2GB safety margin for the system and your other apps. On the author's
+36GB rig with ~21.6GB resident (incl. a loaded 8.8GB model), `--fit 24` correctly FAILs
+(≈10.4GB available) while `--fit 8` PASSes. To make room: unload a model
+(`ollama stop <model>`), close the top hogs doctor names, then re-run `--fit`.
+Doctor is warn-only reporting — it never kills processes. (History: this reporting replaces
+a retired auto-kill RAM guard that used to SIGTERM competing model servers to protect a
+specific inference worker; that worker's stack is retired, and the guard's launch agent —
+which never actually ran due to a plist argv bug — has been unloaded.)
+
 Back to [[Home]].
