@@ -15,6 +15,7 @@ OrCon succeeds the ad-hoc Python stack that used to live in `~/tools` (capabilit
 | `orcon models [--endpoint NAME]` | List models across reachable endpoints |
 | `orcon status` | Compact health + model summary |
 | `orcon chat [-m MODEL] [--endpoint NAME] [--session NAME] [--ephemeral] [PROMPT...]` | One-shot with a prompt, else REPL (`/help /models /model /system /clear /exit`); history persists by default (`default` session) — `--ephemeral` opts out |
+| `orcon log-task <TITLE> [--request R] [--result B]... [--action A]... [--link U]... [--build B]...` / `orcon tasks [QUERY]` / `orcon task <N>` | Task-oriented memory: small bullet entries (request/results/actions/links/builds) for rebuilds — auto-distilled from persisted chats, or logged by hand |
 | `orcon remember <TEXT...>` / `orcon recall [QUERY...]` / `orcon sessions` | Portable memory bank: store facts, search facts+sessions, list saved sessions |
 | `orcon xray` (alias `monitor`) | Behind-the-curtain monitor: categorized processes (LLM runtimes, Hermes/OpenClaw, rig apps, local servers + ports), RAM, launch agents, cron |
 | `orcon serve [--host H] [--port N]` | Dashboard (status + live X-Ray + **Memory bank panel** + chat with model dropdown, Load button, persistent sessions) + API on `127.0.0.1:8788`: `GET /api/status`, `GET /api/models`, `GET /api/xray`, `GET /api/memory`, `POST /api/load`, `POST /api/remember`, `POST /api/recall`, `POST /api/chat`, `GET /healthz`. Thread per connection — cold model loads don't freeze the page |

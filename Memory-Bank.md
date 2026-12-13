@@ -1,48 +1,70 @@
-# Memory bank — persistence without restarting from scratch
+# Memory bank — task-oriented persistence
 
-OrCon chats persist across restarts in a plain-files memory bank under
-`$ORCON_HOME/memory/` (default `~/.orcon/memory/`). No database, no server:
+OrCon's memory bank (`$ORCON_HOME/memory/`, default `~/.orcon/memory/`) is built for
+**rebuilds**: a future session should reload *what was asked, what came back, what was
+done, and how to redo/verify it* — in a few bullet lines, not a raw transcript dump.
 
-- `facts.md` — appended timestamped lines from `orcon remember`
-- `sessions/<name>.json` — `{name, updated_unix, messages:[…]}` written by
-  `orcon chat --session NAME` after every exchange
+## The three layers
 
-## Use it
+- **`tasks.md` — task-oriented memory (the rebuild layer).** One small entry per task:
+  the request, ≤5 bullet-point results, concrete actions, links, and build info,
+  extracted deterministically from chat (no extra LLM call). Example:
+
+  ```markdown
+  ## #1 2026-12-13T15:58:16Z — how long to reach the sun current tech satelite
+  - request: how long to reach the sun current tech satelite
+  - result: Parker Solar Probe (2018): 7 years to first close approach (~38M miles) via Venus gravity assists
+  - result: Realistic missions take 7-10 years to reach the Sun's vicinity
+  - meta: model qwen3:8b · session dashboard (rescued from ephemeral tab) · source chat
+  ```
+
+- **`sessions/<name>.json`** — full raw chat transcripts (`{name, updated_unix, messages}`),
+  resumed automatically when that session is next used.
+- **`facts.md`** — quick one-line facts from `orcon remember` (keep them short).
+
+## Persistence is on by default
+
+CLI chat with no `--session` saves to `default`; dashboard/API chat with no `session`
+saves to `dashboard` (the dashboard Session field comes prefilled). Every persisted
+exchange also auto-creates a distilled task entry. Opt out explicitly when you mean it:
+`--ephemeral` or `--session ""` (CLI), or clear the dashboard Session field /
+send `"session": ""` (API). Ephemeral chats create neither a session nor a task entry.
+
+## Logging build/session work by hand
 
 ```sh
-orcon remember "The rig's Ollama allows browser origins: OLLAMA_ORIGINS=*"
-orcon recall ollama origins          # search facts + saved sessions, best hits first
-orcon recall                         # no query: most recent facts
-
-orcon chat --session rig-work        # history saved after every exchange…
-orcon chat --session rig-work "…continuing tomorrow: resumes with full history"
-orcon sessions                       # name, message count, last updated
+orcon log-task "OrCon 0.5.1 green dot" \
+  --request "show a green connected dot once a model is loaded" \
+  --result "dot turns green exactly when selected/default model is in Ollama loaded set" \
+  --build "cargo test 29/29, clippy/fmt clean" \
+  --link https://github.com/AiGigsme/orcon/commit/39f70b2
+orcon tasks sun                 # compact list, optional filter
+orcon task 1                    # full entry
+orcon recall cargo test         # searches tasks + facts + sessions, best hits first
 ```
 
-**Persistence is on by default** (since 0.6.0): CLI chat with no `--session` saves to the
-`default` session, and dashboard/API chat with no `session` saves to `dashboard` — resumed
-automatically next time, and findable via `orcon recall <topic>`. Opt out explicitly when
-you mean it: `--ephemeral` or `--session ""` on the CLI, or clear the dashboard's Session
-field / send `"session": ""` via the API. (Before 0.6.0, unnamed chats were ephemeral and
-silently lost on exit — if a past conversation seems missing from the bank, that was the
-old default; anything still visible in an open dashboard tab can be rescued with Remember.)
-`/clear` in the REPL also persists the wipe, so a cleared session stays cleared after restart.
+Repeatable flags: `--result`, `--action`, `--link`, `--build`. Chat distillation extracts
+the same fields automatically: result bullets prefer the model's own structured lines
+(headings/bullets/numbering, capped at 5 × 160 chars), links from URLs (Markdown links
+handled), actions/builds from command-looking lines and backtick spans — all capped and
+de-duplicated, so entries stay rebuild-sized.
 
 ## Portable by design
 
 Point `ORCON_HOME` at any folder — a synced directory, an external drive — and the config
-(`$ORCON_HOME/config.json`), sessions, and facts travel together between rigs:
+(`$ORCON_HOME/config.json`), tasks, sessions, and facts travel together between rigs:
 
 ```sh
 ORCON_HOME=/Volumes/USB/orcon-home orcon chat --session rig-work
 ```
 
-`orcon doctor` reports bank status (`memory bank … fact(s), … session(s)`), and warns only
-while the bank has never been written to.
+`orcon doctor` reports bank status (`memory bank … task(s), … fact(s), … session(s)`),
+and warns only while the bank has never been written to. The dashboard's Memory bank
+panel shows recent task entries, facts, and sessions with Remember/Recall controls.
 
-This replaces the terminal-era continuity chain (session carry-over files + scheduler jobs +
-heartbeat state) — whose state files could silently truncate and break every consumer — with
-files the binary itself reads and writes. The old stack's health is still audited by
-`orcon doctor` (read-only); see `docs/AUDIT.md` in the repo for the full disposition.
+This replaces the terminal-era continuity chain (session carry-over files + scheduler
+jobs + heartbeat state) — whose state files could silently truncate and break every
+consumer — with plain files the binary itself reads and writes. The old stack's health is
+still audited by `orcon doctor` (read-only); see `docs/AUDIT.md` in the repo.
 
 Back to [[Home]].
