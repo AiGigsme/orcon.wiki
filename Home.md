@@ -1,19 +1,26 @@
-# OrCon
+# OrCon — Orchestrator Constructor
 
-**OrCon — Orchestrator Constructor: a portable little admin tool for any rig.** Any Ollama install, or any OpenAI-compatible local LLM endpoint (LM Studio, llama.cpp server, vLLM, hosted APIs). One Rust binary, almost no dependencies.
+**A portable admin tool for any rig: any Ollama install, or any OpenAI-compatible local LLM endpoint** (LM Studio, llama.cpp server, vLLM, hosted APIs). One Rust binary, almost no dependencies (`serde` + `serde_json`; stdlib TCP for HTTP) — build it anywhere, copy the binary anywhere.
 
 Detect your rig, see its health honestly, and chat with whatever models it finds — from the terminal, or from its own localhost dashboard.
 
-## Quick deploy
+OrCon succeeds the ad-hoc Python stack that used to live in `~/tools` (capability probing, KB/memory files, permission ledger, schedulers). What was folded in, retired, or broken is audited in `docs/AUDIT.md` in the repo.
 
-```sh
-cargo build --release
-./target/release/orcon init     # probe endpoints, write ~/.orcon/config.json, pick a default model
-./target/release/orcon doctor   # endpoint health + legacy ~/tools audit
-./target/release/orcon models
-./target/release/orcon chat
-./target/release/orcon serve    # dashboard + API on http://127.0.0.1:8788
-```
+## Commands
 
-Full details: https://github.com/AiGigsme/orcon (README.md, docs/AUDIT.md)
-Welcome to the orcon wiki!
+| Command | What it does |
+|---|---|
+| `orcon init [--force]` | Probe candidate endpoints, write `~/.orcon/config.json`, pick a default model |
+| `orcon doctor [--tools-dir DIR]` | PASS/WARN/FAIL: config, endpoints, models, loaded models, serve port, + legacy `~/tools` audit. Exit 1 on any FAIL |
+| `orcon models [--endpoint NAME]` | List models across reachable endpoints |
+| `orcon status` | Compact health + model summary |
+| `orcon chat [-m MODEL] [--endpoint NAME] [PROMPT...]` | One-shot with a prompt, else REPL (`/help /models /model /system /clear /exit`) |
+| `orcon serve [--host H] [--port N]` | Dashboard + API on `127.0.0.1:8788`: `GET /api/status`, `GET /api/models`, `POST /api/chat`, `GET /healthz` |
+
+## Start here
+
+- [[Getting-Started]] — build, `init`, first chat, config file
+- [[Architecture-and-Security]] — how it talks to endpoints, security model, config/env reference
+- [[Troubleshooting]] — doctor FAILs, port/auth/https issues
+
+Source and canonical description: https://github.com/AiGigsme/orcon (README.md, docs/AUDIT.md)

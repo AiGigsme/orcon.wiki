@@ -1,0 +1,33 @@
+# Troubleshooting
+
+Start with `orcon doctor` — it prints PASS/WARN/FAIL per check and exits 1 if anything FAILs. Common items:
+
+## "no endpoint answered" / endpoint DOWN
+
+Start the service and re-probe: Ollama (`ollama serve` or the Ollama app, default `http://127.0.0.1:11434`), or set `OLLAMA_HOST` to wherever your Ollama actually listens. For LM Studio / llama.cpp endpoints, confirm the port (`1234` / `8080`) and that the base URL in your config has **no** `/v1` suffix — OrCon appends `/v1/...` itself for OpenAI-compatible endpoints.
+
+## No models listed
+
+The endpoint is up but empty: pull a model, e.g. `ollama pull qwen3:8b`, then `orcon models` again. (`init` picks a default only from models that exist at probe time — re-run `orcon init --force` after pulling, or set `default_model` in the config by hand.)
+
+## `orcon serve` refuses to bind non-loopback
+
+By design (fail-closed): binding beyond loopback requires a token. Either bind `127.0.0.1` (default), or set `ORCON_TOKEN` and pass it as the `x-orcon-token` header (`?token=…` for the dashboard).
+
+## `401 token required` from the dashboard/API
+
+With `ORCON_TOKEN` set, every route except `/healthz` needs the header. In the browser dashboard use `?token=<your-token>` once; it is then sent on API calls.
+
+## Port already in use
+
+Doctor's "serve port free" check tells you before you start. Something else owning the port is the usual cause (on the author's rig, ports 18789/18791 belong to another local gateway — always probe with doctor/`lsof -i :<port>` first). Pick another with `--port` or `ORCON_PORT`.
+
+## HTTPS endpoint errors / "spawn curl" failures
+
+Plain-http goes over std TCP; `https` endpoints need the system `curl` binary. If curl is missing you get a clear error saying so — install curl, or front the endpoint with a local http proxy. Local rigs (`http://127.0.0.1:…`) never hit this path.
+
+## Doctor FAILs on the legacy `~/tools` checks
+
+These are read-only audits of the old Python stack, not OrCon faults: a WARN on the level score means the last measurement is >2 days old, and a FAIL on `jobs.json` means that file is empty/invalid (which crashes legacy `level.py` — OrCon reports it and moves on). See `docs/AUDIT.md` in the repo for the full disposition. `orcon doctor --tools-dir <DIR>` points the audit elsewhere.
+
+Back to [[Home]].
