@@ -56,7 +56,10 @@ dashboard's **Load selected model** button / `POST /api/load`) and unload after 
 idle — so status often legitimately shows `loaded: none`. Pick a model in the dashboard
 dropdown (blank = rig default from config), hit Load or just Send, and wait: a cold start
 can take a minute. The dashboard is threaded, so status/X-Ray keep refreshing meanwhile;
-Send disables during Load so the two don't race.
+Send disables during Load so the two don't race. A **green dot** next to the model selector
+(and in Rig status) means that exact model is loaded and connected — grey means it isn't;
+the dot refreshes every 5s, so it also clears itself when Ollama unloads the model after
+idle keep-alive expires.
 
 If chat fails or takes forever, suspect a default model that **doesn't fit your RAM**
 (e.g. a 51GB model picked as default on a 36GB rig — this really happened). Check with
