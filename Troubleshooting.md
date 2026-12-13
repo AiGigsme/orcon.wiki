@@ -49,4 +49,19 @@ a retired auto-kill RAM guard that used to SIGTERM competing model servers to pr
 specific inference worker; that worker's stack is retired, and the guard's launch agent —
 which never actually ran due to a plist argv bug — has been unloaded.)
 
+## "No model loaded" / chat seems to do nothing
+
+Normal Ollama behavior, not a broken rig: models load on first use (first chat, or the
+dashboard's **Load selected model** button / `POST /api/load`) and unload after ~5 minutes
+idle — so status often legitimately shows `loaded: none`. Pick a model in the dashboard
+dropdown (blank = rig default from config), hit Load or just Send, and wait: a cold start
+can take a minute. The dashboard is threaded, so status/X-Ray keep refreshing meanwhile;
+Send disables during Load so the two don't race.
+
+If chat fails or takes forever, suspect a default model that **doesn't fit your RAM**
+(e.g. a 51GB model picked as default on a 36GB rig — this really happened). Check with
+`orcon doctor --fit <size>` and the model sizes in `orcon models`, choose one that fits
+(`init` now picks fitting defaults using currently-available RAM — re-run
+`orcon init --force` to repick, or set `default_model` in `~/.orcon/config.json` by hand).
+
 Back to [[Home]].
