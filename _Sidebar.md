@@ -1,4 +1,4 @@
-**OrCon wiki**
+**OrConX wiki**
 
 - [[Home]]
 - [[Getting-Started]]

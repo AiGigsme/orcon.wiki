@@ -1,16 +1,16 @@
 # Troubleshooting
 
-Start with `orcon doctor` — it prints PASS/WARN/FAIL per check and exits 1 if anything FAILs. Common items:
+Start with `orconx doctor` — it prints PASS/WARN/FAIL per check and exits 1 if anything FAILs. Common items:
 
 ## "no endpoint answered" / endpoint DOWN
 
-Start the service and re-probe: Ollama (`ollama serve` or the Ollama app, default `http://127.0.0.1:11434`), or set `OLLAMA_HOST` to wherever your Ollama actually listens. For LM Studio / llama.cpp endpoints, confirm the port (`1234` / `8080`) and that the base URL in your config has **no** `/v1` suffix — OrCon appends `/v1/...` itself for OpenAI-compatible endpoints.
+Start the service and re-probe: Ollama (`ollama serve` or the Ollama app, default `http://127.0.0.1:11434`), or set `OLLAMA_HOST` to wherever your Ollama actually listens. For LM Studio / llama.cpp endpoints, confirm the port (`1234` / `8080`) and that the base URL in your config has **no** `/v1` suffix — OrConX appends `/v1/...` itself for OpenAI-compatible endpoints.
 
 ## No models listed
 
-The endpoint is up but empty: pull a model, e.g. `ollama pull qwen3:8b`, then `orcon models` again. (`init` picks a default only from models that exist at probe time — re-run `orcon init --force` after pulling, or set `default_model` in the config by hand.)
+The endpoint is up but empty: pull a model, e.g. `ollama pull qwen3:8b`, then `orconx models` again. (`init` picks a default only from models that exist at probe time — re-run `orconx init --force` after pulling, or set `default_model` in the config by hand.)
 
-## `orcon serve` refuses to bind non-loopback
+## `orconx serve` refuses to bind non-loopback
 
 By design (fail-closed): binding beyond loopback requires a token. Either bind `127.0.0.1` (default), or set `ORCON_TOKEN` and pass it as the `x-orcon-token` header (`?token=…` for the dashboard).
 
@@ -28,16 +28,16 @@ Plain-http goes over std TCP; `https` endpoints need the system `curl` binary. I
 
 ## Doctor FAILs on the legacy `~/tools` checks
 
-These are read-only audits of the old Python stack, not OrCon faults: a WARN on the level score means the last measurement is >2 days old, and a FAIL on `jobs.json` means that file is empty/invalid (which crashes legacy `level.py` — OrCon reports it and moves on). See `docs/AUDIT.md` in the repo for the full disposition. `orcon doctor --tools-dir <DIR>` points the audit elsewhere.
+These are read-only audits of the old Python stack, not OrConX faults: a WARN on the level score means the last measurement is >2 days old, and a FAIL on `jobs.json` means that file is empty/invalid (which crashes legacy `level.py` — OrConX reports it and moves on). See `docs/AUDIT.md` in the repo for the full disposition. `orconx doctor --tools-dir <DIR>` points the audit elsewhere.
 
 ## "Will a 24GB model fit on my rig?" — RAM headroom and `--fit`
 
-`orcon doctor` reports total/resident/free RAM, what's actually available for new models
+`orconx doctor` reports total/resident/free RAM, what's actually available for new models
 (free + reclaimable pages), swap, loaded-model GB, and your top resident processes — so
 "12GB allocated somewhere else" shows up by name. Then ask the exact question:
 
 ```sh
-orcon doctor --fit 24    # PASS fits with margin / WARN fits only via reclaimable+swap / FAIL does not fit
+orconx doctor --fit 24    # PASS fits with margin / WARN fits only via reclaimable+swap / FAIL does not fit
 ```
 
 The verdict keeps a 2GB safety margin for the system and your other apps. On the author's
@@ -60,15 +60,15 @@ Send disables during Load so the two don't race. A **green dot** next to the mod
 (and in Rig status) means that exact model is loaded and connected — grey means it isn't;
 the dot refreshes every 5s, so it also clears itself when Ollama unloads the model after
 idle keep-alive expires. To unload *now* instead of waiting: dashboard **Unload selected
-model** button (or the per-model Unload in X-Ray's Loaded list), `orcon unload [-m MODEL]`,
+model** button (or the per-model Unload in X-Ray's Loaded list), `orconx unload [-m MODEL]`,
 or `POST /api/unload` — Ollama unloads immediately (`keep_alive: 0`) and the dots clear;
 with no model named, every loaded model on the endpoint is unloaded. OpenAI-compatible
 (server-managed) endpoints report unload as unsupported rather than pretending.
 
 If chat fails or takes forever, suspect a default model that **doesn't fit your RAM**
 (e.g. a 51GB model picked as default on a 36GB rig — this really happened). Check with
-`orcon doctor --fit <size>` and the model sizes in `orcon models`, choose one that fits
+`orconx doctor --fit <size>` and the model sizes in `orconx models`, choose one that fits
 (`init` now picks fitting defaults using currently-available RAM — re-run
-`orcon init --force` to repick, or set `default_model` in `~/.orcon/config.json` by hand).
+`orconx init --force` to repick, or set `default_model` in `~/.orconx/config.json` by hand).
 
 Back to [[Home]].

@@ -1,6 +1,6 @@
 # Memory bank — task-oriented persistence
 
-OrCon's memory bank (`$ORCON_HOME/memory/`, default `~/.orcon/memory/`) is built for
+OrConX's memory bank (`$ORCON_HOME/memory/`, default `~/.orconx/memory/`) is built for
 **rebuilds**: a future session should reload *what was asked, what came back, what was
 done, and how to redo/verify it* — in a few bullet lines, not a raw transcript dump.
 
@@ -20,7 +20,7 @@ done, and how to redo/verify it* — in a few bullet lines, not a raw transcript
 
 - **`sessions/<name>.json`** — full raw chat transcripts (`{name, updated_unix, messages}`),
   resumed automatically when that session is next used.
-- **`facts.md`** — quick one-line facts from `orcon remember` (keep them short).
+- **`facts.md`** — quick one-line facts from `orconx remember` (keep them short).
 
 ## Persistence is on by default
 
@@ -33,14 +33,14 @@ send `"session": ""` (API). Ephemeral chats create neither a session nor a task 
 ## Logging build/session work by hand
 
 ```sh
-orcon log-task "OrCon 0.5.1 green dot" \
+orconx log-task "OrConX 0.5.1 green dot" \
   --request "show a green connected dot once a model is loaded" \
   --result "dot turns green exactly when selected/default model is in Ollama loaded set" \
   --build "cargo test 29/29, clippy/fmt clean" \
-  --link https://github.com/AiGigsme/orcon/commit/39f70b2
-orcon tasks sun                 # compact list, optional filter
-orcon task 1                    # full entry
-orcon recall cargo test         # searches tasks + facts + sessions, best hits first
+  --link https://github.com/AiGigsme/orconx/commit/39f70b2
+orconx tasks sun                 # compact list, optional filter
+orconx task 1                    # full entry
+orconx recall cargo test         # searches tasks + facts + sessions, best hits first
 ```
 
 Repeatable flags: `--result`, `--action`, `--link`, `--build`. Chat distillation extracts
@@ -55,16 +55,16 @@ Point `ORCON_HOME` at any folder — a synced directory, an external drive — a
 (`$ORCON_HOME/config.json`), tasks, sessions, and facts travel together between rigs:
 
 ```sh
-ORCON_HOME=/Volumes/USB/orcon-home orcon chat --session rig-work
+ORCON_HOME=/Volumes/USB/orcon-home orconx chat --session rig-work
 ```
 
-`orcon doctor` reports bank status (`memory bank … task(s), … fact(s), … session(s)`),
+`orconx doctor` reports bank status (`memory bank … task(s), … fact(s), … session(s)`),
 and warns only while the bank has never been written to. The dashboard's Memory bank
 panel shows recent task entries, facts, and sessions with Remember/Recall controls.
 
 This replaces the terminal-era continuity chain (session carry-over files + scheduler
 jobs + heartbeat state) — whose state files could silently truncate and break every
 consumer — with plain files the binary itself reads and writes. The old stack's health is
-still audited by `orcon doctor` (read-only); see `docs/AUDIT.md` in the repo.
+still audited by `orconx doctor` (read-only); see `docs/AUDIT.md` in the repo.
 
 Back to [[Home]].

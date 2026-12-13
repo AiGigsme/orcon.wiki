@@ -30,6 +30,6 @@
 
 ## The legacy stack
 
-`docs/AUDIT.md` in the repo dispositions every script in the old Python `~/tools` stack: folded into OrCon (doctor probing, constructor-style `init`, token discipline), retired in favour of the OpenCode Mac app (sessions, subagents, skills), or broken (`jobs.json` is empty, which crashes legacy `level.py` — OrCon's doctor reports it as FAIL instead of dying). The original scripts were not deleted; OrCon only reads their state files.
+`docs/AUDIT.md` in the repo dispositions every script in the old Python `~/tools` stack: folded into OrConX (doctor probing, constructor-style `init`, token discipline), retired in favour of the OpenCode Mac app (sessions, subagents, skills), or broken (`jobs.json` is empty, which crashes legacy `level.py` — OrConX's doctor reports it as FAIL instead of dying). The original scripts were not deleted; OrConX only reads their state files.
 
 Back to [[Home]].
