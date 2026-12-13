@@ -14,13 +14,15 @@ OrCon succeeds the ad-hoc Python stack that used to live in `~/tools` (capabilit
 | `orcon doctor [--tools-dir DIR]` | PASS/WARN/FAIL: config, endpoints, models, loaded models, serve port, + legacy `~/tools` audit. Exit 1 on any FAIL |
 | `orcon models [--endpoint NAME]` | List models across reachable endpoints |
 | `orcon status` | Compact health + model summary |
-| `orcon chat [-m MODEL] [--endpoint NAME] [PROMPT...]` | One-shot with a prompt, else REPL (`/help /models /model /system /clear /exit`) |
+| `orcon chat [-m MODEL] [--endpoint NAME] [--session NAME] [PROMPT...]` | One-shot with a prompt, else REPL (`/help /models /model /system /clear /exit`); `--session` persists history in the memory bank |
+| `orcon remember <TEXT...>` / `orcon recall [QUERY...]` / `orcon sessions` | Portable memory bank: store facts, search facts+sessions, list saved sessions |
 | `orcon serve [--host H] [--port N]` | Dashboard + API on `127.0.0.1:8788`: `GET /api/status`, `GET /api/models`, `POST /api/chat`, `GET /healthz` |
 
 ## Start here
 
 - [[Getting-Started]] — build, `init`, first chat, config file
 - [[Architecture-and-Security]] — how it talks to endpoints, security model, config/env reference
+- [[Memory-Bank]] — persistent chat sessions + facts that survive restarts, portable via `ORCON_HOME`
 - [[Troubleshooting]] — doctor FAILs, port/auth/https issues
 
 Source and canonical description: https://github.com/AiGigsme/orcon (README.md, docs/AUDIT.md)
