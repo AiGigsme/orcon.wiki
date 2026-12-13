@@ -61,6 +61,23 @@ confusing button row):
   task entries, facts, and saved sessions; hits show their source
   (`[task:#1 …]`, `[facts]`, `[session:…]`).
 
+## Archive & restore
+
+Snapshots of the whole bank live in `memory/archives/<id>/` (tasks/facts/sessions/reports
+copies + `manifest.json` with counts — plain files, copy the folder anywhere):
+
+```sh
+orconx archive create --label pre-rig-move   # snapshot now
+orconx archive list                           # id, created, file count
+orconx archive restore <ID>                   # back into the bank (safety snapshot first!)
+orconx archive restore <ID> --to DIR          # extract to a directory, bank untouched
+```
+
+Restoring into the live bank first takes a `pre-restore` safety archive, then replaces
+tasks/facts/sessions/reports with the archived layers — so a restore is itself undoable
+by restoring the safety archive. The dashboard Memory panel has Archive now + per-archive
+Restore buttons, and `orconx doctor` counts archives in its memory-bank check.
+
 ## Portable by design
 
 Point `ORCON_HOME` at any folder — a synced directory, an external drive — and the config
