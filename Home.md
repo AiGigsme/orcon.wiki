@@ -16,13 +16,15 @@ OrCon succeeds the ad-hoc Python stack that used to live in `~/tools` (capabilit
 | `orcon status` | Compact health + model summary |
 | `orcon chat [-m MODEL] [--endpoint NAME] [--session NAME] [PROMPT...]` | One-shot with a prompt, else REPL (`/help /models /model /system /clear /exit`); `--session` persists history in the memory bank |
 | `orcon remember <TEXT...>` / `orcon recall [QUERY...]` / `orcon sessions` | Portable memory bank: store facts, search facts+sessions, list saved sessions |
-| `orcon serve [--host H] [--port N]` | Dashboard + API on `127.0.0.1:8788`: `GET /api/status`, `GET /api/models`, `POST /api/chat`, `GET /healthz` |
+| `orcon xray` (alias `monitor`) | Behind-the-curtain monitor: categorized processes (LLM runtimes, Hermes/OpenClaw, rig apps, local servers + ports), RAM, launch agents, cron |
+| `orcon serve [--host H] [--port N]` | Dashboard (status + live X-Ray panel + chat) + API on `127.0.0.1:8788`: `GET /api/status`, `GET /api/models`, `GET /api/xray`, `POST /api/chat`, `GET /healthz` |
 
 ## Start here
 
 - [[Getting-Started]] — build, `init`, first chat, config file
 - [[Architecture-and-Security]] — how it talks to endpoints, security model, config/env reference
 - [[Memory-Bank]] — persistent chat sessions + facts that survive restarts, portable via `ORCON_HOME`
+- [[X-Ray-Monitor]] — see everything running on the rig: LLM instances, agent runtimes, ports, agents, cron
 - [[Troubleshooting]] — doctor FAILs, port/auth/https issues
 
 Source and canonical description: https://github.com/AiGigsme/orcon (README.md, docs/AUDIT.md)
