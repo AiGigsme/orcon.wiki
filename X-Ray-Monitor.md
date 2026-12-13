@@ -6,6 +6,12 @@ in one categorized view. The same snapshot powers the `serve` dashboard's X-Ray 
 
 ## What it shows
 
+Dots are consistent everywhere (ribbon, X-Ray dashboard + terminal): **green = active**
+(endpoint up, model loaded, process running, agent running), **grey = inactive**
+(loaded-but-not-running or not-loaded agent, no model). Everything processes-side in
+X-Ray is running by definition, so process rows are green; saved chat sessions in the
+Memory panel are grey records, not live processes.
+
 - **RAM** — total / resident / estimated available for new models / swap, with a usage bar.
 - **LLM runtime** — Ollama (+ its `llama-server`s) with listening ports, Magnitude,
   LM Studio, llama.cpp-style servers, etc.
