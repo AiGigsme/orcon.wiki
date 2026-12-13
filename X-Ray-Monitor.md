@@ -51,4 +51,19 @@ training-platform server…), quit-the-app guidance for runtimes OrCon doesn't m
 only those explicit buttons/commands act, one item at a time, allowlisted to agents
 X-Ray actually found. Start also works for installed-but-unloaded agents.
 
+## Detailed Report button (and chat context)
+
+Asking the chat model for “a detailed xray report” without context reliably produces a
+*medical* X-ray template — the model has no idea you mean this rig. Two grounded paths:
+
+- **Detailed Report** (dashboard button, `orconx report`, `GET /api/report`): a
+  deterministic Markdown report generated from the live snapshot itself — summary,
+  endpoints, loaded models, every process with its what/stop guidance, launch agents,
+  cron, bank counts. No LLM involved, so it can't wander off into patient templates.
+  **Save report to memory** (`orconx report --save`, `POST /api/report/save`) writes it to
+  `memory/reports/xray-<timestamp>.md` and banks a compact task entry pointing at it.
+- **X-Ray context in chat**: the dashboard checkbox (on by default) and CLI
+  `--xray-context` attach a compact snapshot as a system message, so questions like
+  “summarise my xray” are answered from your actual RAM/models/agents.
+
 Back to [[Home]].
